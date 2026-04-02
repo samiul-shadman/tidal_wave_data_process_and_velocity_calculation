@@ -61,12 +61,12 @@ def process_file(filepath: str, output_dir: str, plots_dir: str) -> dict:
 
     stats = get_velocity_statistics(df)
 
-    site_key = site_name.lower().replace(' ', '_')
-    output_csv = Path(output_dir) / f"{site_key}_velocity.csv"
+    file_key = filename.lower().replace(' ', '_').replace('-', '_')
+    output_csv = Path(output_dir) / f"{file_key}_velocity.csv"
     df.to_csv(output_csv, index=False, float_format='%.5f')
     print(f"Saved output to: {output_csv}")
 
-    plot_subdir = Path(plots_dir) / site_key
+    plot_subdir = Path(plots_dir) / file_key
     plot_subdir.mkdir(parents=True, exist_ok=True)
 
     print("\nGenerating plots...")
@@ -206,10 +206,12 @@ def main():
     combined_plots_dir = Path(plots_dir) / "combined"
     combined_plots_dir.mkdir(parents=True, exist_ok=True)
 
-    data_files = [
-        "data/Angti Hara-2025.xlsx",
-        "data/Kutubdia_Combined_2025.xlsx"
-    ]
+    data_dir = Path("data")
+    data_files = sorted([
+        str(f) for f in data_dir.glob("*.xlsx")
+        if not f.name.startswith("~$")  # Exclude temporary Excel files
+    ])
+    print(f"Found {len(data_files)} Excel files to process")
 
     summaries = []
 
